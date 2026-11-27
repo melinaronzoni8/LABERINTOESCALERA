@@ -17,8 +17,21 @@ let isWorldBuilt = false;
 let controls = null;
 
 // Celulares y tablets (pantalla táctil, sin mouse): controles de juego en pantalla
-const IS_MOBILE = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+// Se detecta de varias formas porque algunos celulares (ej. Samsung) informan
+// mal el tipo de puntero. Además, ante el primer toque en pantalla se activa sí o sí.
+let IS_MOBILE =
+    window.matchMedia('(hover: none) and (pointer: coarse)').matches ||
+    window.matchMedia('(any-pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 1024 ||
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+    (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)); // iPad nuevo
 if (IS_MOBILE) document.body.classList.add('is-mobile');
+window.addEventListener('touchstart', () => {
+    if (!IS_MOBILE) {
+        IS_MOBILE = true;
+        document.body.classList.add('is-mobile');
+        if (controls && controls.isLocked) controls.unlock();
+    }
+}, { passive: true, capture: true });
 
 const rotateHint = document.getElementById('rotate-hint');
 const rotateHintSkip = document.getElementById('rotate-hint-skip');
@@ -832,7 +845,8 @@ function buildEscalatorUniverse() {
     const LOOK_SPEED = 2.2;                 // radianes por segundo con el dedo en el borde
     const lookEuler = new THREE.Euler(0, 0, 0, 'YXZ');
 
-    if (IS_MOBILE) {
+    // Se registran siempre (en compu los botones están ocultos y no molestan)
+    {
         document.querySelectorAll('#touch-dpad [data-key]').forEach(btn => {
             const key = btn.dataset.key;
             const press = (e) => { e.preventDefault(); keys[key] = true; btn.classList.add('pressed'); };
