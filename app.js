@@ -301,29 +301,64 @@ function buildEscalatorUniverse() {
         return inside;
     }
 
-    // Para cada letra: su trazo escalonado principal (el que hace de escalera)
+    // Para cada letra: elegir el trazo escalonado que funciona como escalera.
+    // Se prueba cada trazo con peldaños y se mira el "pasillo" por donde camina
+    // la persona: arriba de cada peldaño, la llegada desde abajo y la salida
+    // arriba. Se elige el trazo más largo que quede libre (por fuera de la letra).
+    // Si alguna otra parte de la letra igual se mete en el pasillo (ej. la barra
+    // de arriba de la T o la I), esa parte se corre de costado: vista de perfil
+    // la letra se lee igual, pero ya no hay que atravesarla.
+    function stepsOfPoly(pts) {
+        const steps = [];
+        for (let i = 0; i < pts.length; i++) {
+            const a = pts[i], b = pts[(i + 1) % pts.length];
+            const len = Math.abs(b[0] - a[0]);
+            if (Math.abs(a[1] - b[1]) > 0.2 || len < 0.5 || len > 15) continue;
+            const mx = (a[0] + b[0]) / 2;
+            if (pointInPoly(mx, a[1] - 0.5, pts) && !pointInPoly(mx, a[1] + 0.5, pts)) {
+                steps.push({ x: mx, y: a[1], len });
+            }
+        }
+        return steps.sort((p, q) => p.y - q.y);
+    }
+    function polyHitsBox(pts, x0, x1, y0, y1) {
+        for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) {
+            if (pointInPoly(x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * j / 8, pts)) return true;
+        }
+        return false;
+    }
+    function corridorBoxes(steps) {
+        const dy = steps[steps.length - 1].y - steps[0].y;
+        const unit = dy / 8;                 // ~1 m (las escaleras miden ~8 m de alto)
+        const head = 2.0 * unit;             // altura libre para pasar
+        const boxes = steps.map(st => [st.x - st.len * 0.4, st.x + st.len * 0.4, st.y + 0.3, st.y + head]);
+        const a = steps[0], z = steps[steps.length - 1];
+        boxes.push([a.x - a.len / 2 - 2.6 * unit, a.x - a.len / 2 - 0.3, a.y + 0.3, a.y + head]); // llegada
+        boxes.push([z.x + z.len / 2 + 0.3, z.x + z.len / 2 + 2.6 * unit, z.y + 0.3, z.y + head]); // salida
+        return boxes;
+    }
     const GLYPH_INFO = {};
     Object.entries(GLYPHS).forEach(([ch, g]) => {
         let best = null;
-        g.polys.forEach(pts => {
+        g.polys.forEach((pts, pi) => {
             if (pts.length < 20) return;
-            const steps = [];
-            for (let i = 0; i < pts.length; i++) {
-                const a = pts[i], b = pts[(i + 1) % pts.length];
-                const len = Math.abs(b[0] - a[0]);
-                if (Math.abs(a[1] - b[1]) > 0.2 || len < 0.5 || len > 15) continue;
-                const mx = (a[0] + b[0]) / 2;
-                if (pointInPoly(mx, a[1] - 0.5, pts) && !pointInPoly(mx, a[1] + 0.5, pts)) {
-                    steps.push({ x: mx, y: a[1], len });
-                }
-            }
-            steps.sort((p, q) => p.y - q.y);
+            const steps = stepsOfPoly(pts);
             if (steps.length < 3) return;
             const dy = steps[steps.length - 1].y - steps[0].y;
-            if (!best || dy > best.dy) best = { steps, dy, dx: steps[steps.length - 1].x - steps[0].x };
+            const dx = steps[steps.length - 1].x - steps[0].x;
+            if (dy <= 0 || dx <= 0) return;
+            const boxes = corridorBoxes(steps);
+            const selfBlocked = boxes.some(bx => polyHitsBox(pts, ...bx));
+            const blockers = [];
+            g.polys.forEach((other, oi) => {
+                if (oi !== pi && boxes.some(bx => polyHitsBox(other, ...bx))) blockers.push(oi);
+            });
+            // Prioridad: que no se atraviese a sí mismo, el trazo más largo, menos partes en el medio
+            const score = (selfBlocked ? -1e6 : 0) + Math.round(dy) * 100 - blockers.length;
+            if (!best || score > best.score) best = { steps, dy, dx, score, blockers, poly: pi };
         });
         if (best) {
-            GLYPH_INFO[ch] = { polys: g.polys, ...best, angle: Math.atan2(best.dy, Math.abs(best.dx)) };
+            GLYPH_INFO[ch] = { polys: g.polys, ...best, angle: Math.atan2(best.dy, best.dx) };
         }
     });
 
@@ -697,11 +732,14 @@ function buildEscalatorUniverse() {
         const info = GLYPH_INFO[cfg.letter];
         const s0 = info.steps[0];
         const scale = height / info.dy;
-        info.polys.forEach(raw => {
+        const asideSign = cfg.id % 2 ? 1 : -1;   // hacia qué costado se corren las partes que estorban
+        info.polys.forEach((raw, pi) => {
             const shape = new THREE.Shape(raw.map(([gx, gy]) => new THREE.Vector2((gx - s0.x) * scale, (gy - s0.y) * scale)));
             const geo = new THREE.ExtrudeGeometry(shape, { depth: cfg.width, bevelEnabled: false });
             geo.rotateY(Math.PI / 2);          // el dibujo de la letra queda de costado
             geo.translate(-cfg.width / 2, 0, 0);
+            // Parte de la letra que se metía en el camino: va al lado, por fuera de la baranda
+            if (info.blockers.includes(pi)) geo.translate(asideSign * (cfg.width + 0.9), 0, 0);
             const mesh = new THREE.Mesh(geo, [letterCapMat, letterSideMat]);
             mesh.castShadow = true;
             mesh.receiveShadow = true;
