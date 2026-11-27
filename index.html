@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS // Universo de Escaleras Mecánicas 3D</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body>
+
+    <!-- =========================================================
+         SECCIÓN 1: PORTADA FUTURISTA
+    ========================================================= -->
+    <section id="home-section" class="section active">
+        <div class="grid-bg"></div>
+        <div class="fog-layer"></div>
+        <div class="fog-layer slow"></div>
+        <div class="scanline"></div>
+
+        <header class="top-bar">
+            <div class="brand"><span class="pulse-dot"></span>NEXUS // LABERINTO 3D</div>
+            <div class="meta">ARQUITECTURA CINÉTICA INFINITA</div>
+        </header>
+
+        <main class="hero-content">
+            <span class="eyebrow">[ UNIVERSO VIRTUAL INTERACTIVO ]</span>
+            <h1>LABERINTO DE<br>ESCALERAS<br>MECÁNICAS</h1>
+            <p class="subtitle">
+                Entrá a un espacio monumental de 50 escaleras mecánicas hechas de letras, entrecruzadas en ascenso y descenso continuo: cada cadena de escaleras deletrea una frase. Recorré los niveles en primera persona, subite a los escalones móviles y visualizá tus imágenes PNG deslizándose sobre las barandas de vidrio.
+            </p>
+
+            <button id="enter-universe-btn" class="primary-btn">
+                ENTRAR AL UNIVERSO 3D <span class="arrow">→</span>
+            </button>
+        </main>
+
+        <footer class="specs-footer">
+            <div class="spec-box">
+                <span class="spec-num">01</span>
+                <strong>50 LETRAS-ESCALERA</strong>
+                <p>Encadenadas en todas las direcciones, saltando entre plataformas flotantes a distintas alturas.</p>
+            </div>
+            <div class="spec-box">
+                <span class="spec-num">02</span>
+                <strong>RECORRIDO EN PRIMERA PERSONA</strong>
+                <p>Caminá por el espacio y subite a los escalones para viajar entre plataformas.</p>
+            </div>
+            <div class="spec-box">
+                <span class="spec-num">03</span>
+                <strong>PNG EN BARANDAS DE VIDRIO</strong>
+                <p>Configurá una imagen distinta por baranda izquierda/derecha animada con la cinta.</p>
+            </div>
+        </footer>
+    </section>
+
+    <!-- =========================================================
+         SECCIÓN 2: ESPACIO VIRTUAL 3D DEL LABERINTO
+    ========================================================= -->
+    <section id="labyrinth-section" class="section">
+        <!-- Acá se dibuja todo el mundo 3D -->
+        <div id="universe-canvas"></div>
+
+        <!-- Altura a la que estás -->
+        <div id="altitude-indicator" class="hud-pill">ALTURA: 0.0m</div>
+
+        <!-- Controles táctiles: sólo se ven en celulares -->
+        <div id="touch-controls" aria-hidden="true">
+            <div id="touch-dpad">
+                <button class="dpad-btn up" data-key="f" aria-label="Adelante">▲</button>
+                <button class="dpad-btn left" data-key="l" aria-label="Izquierda">◀</button>
+                <button class="dpad-btn right" data-key="r" aria-label="Derecha">▶</button>
+                <button class="dpad-btn down" data-key="b" aria-label="Atrás">▼</button>
+            </div>
+            <div id="touch-look" aria-label="Mover la vista">
+                <div id="touch-look-knob"></div>
+            </div>
+        </div>
+
+        <!-- Aviso para girar el celular -->
+        <div id="rotate-hint" role="dialog" aria-live="polite">
+            <div class="rotate-phone" aria-hidden="true"><span></span></div>
+            <strong>GIRÁ TU CELULAR</strong>
+            <p>El recorrido se vive en horizontal.</p>
+            <button id="rotate-hint-skip">SEGUIR EN VERTICAL</button>
+        </div>
+
+        <!-- Panel de filtros: qué capas del laberinto se ven -->
+        <nav id="filter-panel" aria-label="Filtros del laberinto">
+            <button id="back-home-btn" class="filter-back">← PORTADA</button>
+            <div class="filter-group">
+                <button class="filter-btn" data-layer="tipografia">TIPOGRAFÍA</button>
+                <button class="filter-btn" data-layer="vidrios">VIDRIOS</button>
+                <button class="filter-btn" data-layer="escaleras">LETRAS-ESCALERA</button>
+                <button class="filter-btn" data-layer="columnas">COLUMNAS Y BASES</button>
+                <button class="filter-btn" data-layer="suelo">SUELO</button>
+                <button class="filter-btn" data-layer="niebla">NIEBLA</button>
+            </div>
+            <div class="filter-group presets">
+                <button class="filter-preset" data-preset="solo-tipografia">SOLO TIPOGRAFÍA</button>
+                <button class="filter-preset" data-preset="todo">MOSTRAR TODO</button>
+            </div>
+        </nav>
+    </section>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>

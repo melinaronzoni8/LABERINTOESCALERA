@@ -1,0 +1,544 @@
+:root {
+    --bg-void: #0b0507;
+    --surface: #0e1016;
+    --border: rgba(255, 255, 255, 0.15);
+    --cyan: #ff4a3d;
+    --pink: #b3121f;
+    --text: #f3f5f8;
+    --muted: #8b949e;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg-void);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+}
+
+.section {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+
+.section.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+/* =========================================================
+   SECCIÓN 1: PORTADA FUTURISTA
+========================================================= */
+#home-section {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 36px 56px;
+    background: radial-gradient(circle at 78% 18%, rgba(220, 40, 30, 0.55) 0%, rgba(140, 15, 15, 0.25) 12%, transparent 40%),
+                radial-gradient(ellipse at 50% 100%, rgba(90, 20, 28, 0.35) 0%, transparent 60%),
+                linear-gradient(180deg, #2a0c10 0%, #160709 50%, #070304 100%);
+    z-index: 20;
+}
+
+.grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse at center, black 40%, transparent 85%);
+    pointer-events: none;
+}
+
+/* Niebla que se mueve lentamente sobre la portada */
+.fog-layer {
+    position: absolute;
+    inset: -20%;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 45% 30% at 20% 40%, rgba(120, 40, 44, 0.35), transparent 70%),
+        radial-gradient(ellipse 50% 35% at 75% 65%, rgba(90, 30, 36, 0.3), transparent 70%),
+        radial-gradient(ellipse 40% 25% at 50% 90%, rgba(140, 50, 52, 0.22), transparent 70%);
+    filter: blur(30px);
+    animation: fog-drift 38s ease-in-out infinite alternate;
+}
+
+.fog-layer.slow {
+    animation-duration: 60s;
+    animation-direction: alternate-reverse;
+    opacity: 0.7;
+}
+
+@keyframes fog-drift {
+    from { transform: translate3d(-6%, 0, 0) scale(1); }
+    to   { transform: translate3d(6%, -3%, 0) scale(1.12); }
+}
+
+.scanline {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.25) 51%);
+    background-size: 100% 4px;
+    pointer-events: none;
+    opacity: 0.4;
+}
+
+.top-bar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    color: #b9a6a4;
+}
+
+.pulse-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 12px var(--cyan);
+    margin-right: 10px;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 840px;
+    margin: auto 0;
+}
+
+.eyebrow {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 3px;
+    color: var(--cyan);
+    margin-bottom: 18px;
+}
+
+.hero-content h1 {
+    font-size: clamp(2.8rem, 6.2vw, 5.4rem);
+    font-weight: 700;
+    line-height: 0.94;
+    letter-spacing: -2px;
+    margin-bottom: 24px;
+    background: linear-gradient(180deg, #f1e6e4 30%, #7a3a3e 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.subtitle {
+    font-size: 1.08rem;
+    line-height: 1.65;
+    color: #b3a3a2;
+    max-width: 600px;
+    margin-bottom: 38px;
+}
+
+.primary-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 38px;
+    background: #e9e0dd;
+    color: #12070a;
+    border: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+}
+
+.primary-btn:hover {
+    background: var(--cyan);
+    color: #050608;
+    box-shadow: 0 0 40px rgba(255, 60, 50, 0.6);
+    transform: translateY(-2px);
+}
+
+.primary-btn .arrow {
+    font-size: 1.2rem;
+    transition: transform 0.25s ease;
+}
+
+.primary-btn:hover .arrow {
+    transform: translateX(6px);
+}
+
+.specs-footer {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+}
+
+.spec-box {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 16px 20px;
+}
+
+.spec-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--pink);
+    display: block;
+    margin-bottom: 6px;
+}
+
+.spec-box strong {
+    display: block;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+}
+
+.spec-box p {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.45;
+}
+
+/* =========================================================
+   SECCIÓN 2: UNIVERSO 3D INTERACTIVO
+========================================================= */
+#labyrinth-section {
+    z-index: 10;
+    background: #1c0b0e;
+}
+
+#universe-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+}
+
+/* Indicador de altura */
+.hud-pill {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 25;
+    pointer-events: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.76rem;
+    letter-spacing: 1.5px;
+    padding: 9px 16px;
+    background: rgba(12, 5, 7, 0.78);
+    border: 1px solid rgba(255, 74, 61, 0.35);
+    color: var(--cyan);
+}
+
+/* Panel de filtros */
+#filter-panel {
+    position: fixed;
+    left: 24px;
+    bottom: 24px;
+    right: 24px;
+    z-index: 25;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    transition: opacity 0.3s ease;
+}
+
+#labyrinth-section.locked #filter-panel {
+    opacity: 0.25;
+}
+
+.filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.filter-group.presets {
+    margin-left: auto;
+}
+
+#filter-panel button {
+    font-family: inherit;
+    font-size: 0.72rem;
+    letter-spacing: 1.5px;
+    padding: 9px 14px;
+    cursor: pointer;
+    border: 1px solid rgba(255, 74, 61, 0.35);
+    background: rgba(12, 5, 7, 0.82);
+    color: var(--muted);
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+#filter-panel .filter-btn.on {
+    color: #f1e6e4;
+    border-color: var(--cyan);
+    background: rgba(120, 18, 24, 0.55);
+}
+
+#filter-panel .filter-preset {
+    color: #f1e6e4;
+    border-color: rgba(241, 230, 228, 0.35);
+}
+
+#filter-panel button:hover {
+    border-color: var(--cyan);
+    color: #ffffff;
+}
+
+#filter-panel .filter-back {
+    background: var(--pink);
+    border-color: var(--pink);
+    color: #fff;
+    font-weight: 700;
+}
+
+@media (max-width: 768px) {
+    #home-section { padding: 24px; }
+    .specs-footer { grid-template-columns: 1fr; }
+    #filter-panel { left: 12px; right: 12px; bottom: 12px; }
+    .filter-group.presets { margin-left: 0; }
+}
+
+/* =========================================================
+   CELULAR: controles de juego y aviso para girar la pantalla
+   (body.is-mobile lo pone app.js sólo en pantallas táctiles)
+========================================================= */
+#touch-controls,
+#rotate-hint {
+    display: none;
+}
+
+body.is-mobile #universe-canvas {
+    cursor: default;
+    touch-action: none;
+}
+
+body.is-mobile #touch-controls {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+/* Flechas (izquierda) */
+#touch-dpad {
+    position: absolute;
+    left: max(18px, env(safe-area-inset-left));
+    bottom: 22px;
+    width: 168px;
+    height: 168px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 4px;
+    pointer-events: auto;
+}
+
+.dpad-btn {
+    font-size: 1.15rem;
+    color: #f1e6e4;
+    background: rgba(12, 5, 7, 0.6);
+    border: 1px solid rgba(255, 74, 61, 0.45);
+    border-radius: 10px;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    backdrop-filter: blur(2px);
+}
+
+.dpad-btn.up    { grid-column: 2; grid-row: 1; }
+.dpad-btn.left  { grid-column: 1; grid-row: 2; }
+.dpad-btn.right { grid-column: 3; grid-row: 2; }
+.dpad-btn.down  { grid-column: 2; grid-row: 3; }
+
+.dpad-btn.pressed {
+    background: rgba(179, 18, 31, 0.75);
+    border-color: var(--cyan);
+}
+
+/* Círculo para mirar (derecha) */
+#touch-look {
+    position: absolute;
+    right: max(22px, env(safe-area-inset-right));
+    bottom: 26px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 74, 61, 0.45);
+    background: radial-gradient(circle, rgba(179, 18, 31, 0.18) 0%, rgba(12, 5, 7, 0.55) 70%);
+    pointer-events: auto;
+    touch-action: none;
+}
+
+#touch-look.active {
+    border-color: var(--cyan);
+}
+
+#touch-look-knob {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 58px;
+    height: 58px;
+    margin: -29px 0 0 -29px;
+    border-radius: 50%;
+    background: rgba(241, 230, 228, 0.22);
+    border: 1px solid rgba(241, 230, 228, 0.6);
+    pointer-events: none;
+}
+
+/* En celular el panel de capas pasa arriba, en una sola fila deslizable */
+body.is-mobile #filter-panel {
+    top: 10px;
+    bottom: auto;
+    left: 10px;
+    right: 150px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    scrollbar-width: none;
+}
+
+body.is-mobile #filter-panel::-webkit-scrollbar { display: none; }
+
+body.is-mobile .filter-group {
+    flex-wrap: nowrap;
+}
+
+body.is-mobile .filter-group.presets {
+    margin-left: 0;
+}
+
+body.is-mobile #filter-panel button {
+    white-space: nowrap;
+    font-size: 0.62rem;
+    padding: 7px 10px;
+}
+
+body.is-mobile .hud-pill {
+    top: 10px;
+    right: 10px;
+    font-size: 0.66rem;
+    padding: 7px 10px;
+}
+
+/* Portada en celular: que se pueda deslizar para llegar al botón */
+body.is-mobile #home-section {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Aviso: girá el celular */
+body.is-mobile #rotate-hint.visible {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 32px;
+    text-align: center;
+    background: rgba(11, 5, 7, 0.94);
+    font-family: 'JetBrains Mono', monospace;
+    color: #f1e6e4;
+}
+
+#rotate-hint strong {
+    font-size: 1rem;
+    letter-spacing: 3px;
+    color: var(--cyan);
+}
+
+#rotate-hint p {
+    font-size: 0.85rem;
+    color: #b3a3a2;
+}
+
+#rotate-hint-skip {
+    margin-top: 18px;
+    font-family: inherit;
+    font-size: 0.68rem;
+    letter-spacing: 1.5px;
+    padding: 9px 14px;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid rgba(241, 230, 228, 0.25);
+}
+
+.rotate-phone {
+    width: 46px;
+    height: 80px;
+    border: 3px solid #f1e6e4;
+    border-radius: 9px;
+    position: relative;
+    margin-bottom: 8px;
+    animation: rotate-phone 2.2s ease-in-out infinite;
+}
+
+.rotate-phone span {
+    position: absolute;
+    left: 50%;
+    bottom: 6px;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
+    border-radius: 50%;
+    background: var(--cyan);
+}
+
+@keyframes rotate-phone {
+    0%, 20%   { transform: rotate(0deg); }
+    55%, 85%  { transform: rotate(-90deg); }
+    100%      { transform: rotate(0deg); }
+}
+
+/* Con el celular ya en horizontal, el aviso desaparece solo */
+@media (orientation: landscape) {
+    body.is-mobile #rotate-hint.visible {
+        display: none;
+    }
+}
+
+/* Celular en horizontal con poca altura: controles un poco más chicos */
+@media (max-height: 420px) {
+    #touch-dpad { width: 138px; height: 138px; bottom: 14px; }
+    #touch-look { width: 124px; height: 124px; bottom: 16px; }
+    #touch-look-knob { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
+}

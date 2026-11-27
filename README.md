@@ -1,1 +1,2 @@
-# LABERINTOESCALERA
+# laberinto
+laberinto de escaleras mecanicas
